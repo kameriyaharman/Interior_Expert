@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "Interior Expert",
+    "slug": "interior-expert",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "in.interiorexpert.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "in.interiorexpert.app"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./assets/favicon.png",
+      "name": "Interior Expert",
+      "themeColor": "#1f2a2a"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "scheme": "interiorexpert",
+    "splash": {
+      "backgroundColor": "#1f2a2a"
+    },
+    "extra": {
+      "apiUrl": ""
+    }
+  }
+}
