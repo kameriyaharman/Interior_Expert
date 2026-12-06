@@ -14,6 +14,8 @@ export default function NewQuote() {
   const [cat, setCat] = useState(null);
   const [rateItem, setRateItem] = useState(null);
   const [qty, setQty] = useState('');
+  const [len, setLen] = useState('');
+  const [wid, setWid] = useState('');
   const [lines, setLines] = useState([]);
   const [disc, setDisc] = useState('0');
   const [busy, setBusy] = useState(false);
@@ -25,8 +27,8 @@ export default function NewQuote() {
 
   const addLine = () => {
     if (!rateItem || !+qty) return;
-    setLines([...lines, { room, rate_item_id: rateItem.id, description: rateItem.name, qty: +qty, unit: rateItem.unit, rate: rateItem.rate }]);
-    setQty('');
+    setLines([...lines, { room, rate_item_id: rateItem.id, description: rateItem.name, length_ft: +len || null, width_ft: +wid || null, qty: +qty, unit: rateItem.unit, rate: rateItem.rate }]);
+    setQty(''); setLen(''); setWid('');
   };
   const save = async (send) => {
     setBusy(true);
@@ -52,14 +54,18 @@ export default function NewQuote() {
             {r.description ? <Muted numberOfLines={2}>{r.description}</Muted> : null}
           </Pressable>
         ))) : null}
-        <Field label={`Quantity (${rateItem?.unit || 'sq ft'})`} value={qty} onChangeText={setQty} keyboardType="decimal-pad" />
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          <View style={{ flex: 1 }}><Field label="Length (ft)" value={len} keyboardType="decimal-pad" onChangeText={(v) => { setLen(v); if (+v && +wid) setQty(String(Math.round(+v * +wid * 100) / 100)); }} /></View>
+          <View style={{ flex: 1 }}><Field label="Width / height (ft)" value={wid} keyboardType="decimal-pad" onChangeText={(v) => { setWid(v); if (+len && +v) setQty(String(Math.round(+len * +v * 100) / 100)); }} /></View>
+        </View>
+        <Field label={`Quantity (${rateItem?.unit || 'sq ft'}) — L × W apne aap`} value={qty} onChangeText={setQty} keyboardType="decimal-pad" />
         <Btn kind="dark" title="Add item" onPress={addLine} disabled={!rateItem || !+qty} />
       </Card>
       {lines.length ? (
         <Card>
           {lines.map((l, i) => (
             <Pressable key={i} onLongPress={() => setLines(lines.filter((_, j) => j !== i))}>
-              <Row left={`${l.room} — ${l.description}\n${l.qty} ${l.unit} × ${inr(l.rate)}`} right={inr(l.qty * l.rate)} />
+              <Row left={`${l.room} — ${l.description}\n${l.length_ft && l.width_ft ? `${l.length_ft} × ${l.width_ft} ft = ` : ''}${l.qty} ${l.unit} × ${inr(l.rate)}`} right={inr(l.qty * l.rate)} />
             </Pressable>
           ))}
           <Muted style={{ marginVertical: 6 }}>Long-press an item to remove</Muted>

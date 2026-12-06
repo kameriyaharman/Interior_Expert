@@ -174,6 +174,8 @@ CREATE TABLE IF NOT EXISTS quotation_items (
   room VARCHAR(80) NULL,
   description VARCHAR(255) NOT NULL,
   rate_item_id INT NULL,
+  length_ft DECIMAL(8,2) NULL,
+  width_ft DECIMAL(8,2) NULL,
   qty DECIMAL(10,2) NOT NULL DEFAULT 1,
   unit VARCHAR(20) NOT NULL DEFAULT 'sq ft',
   rate DECIMAL(10,2) NOT NULL DEFAULT 0,

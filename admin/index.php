@@ -14,7 +14,7 @@ $collected = (float)val("SELECT COALESCE(SUM(amount),0) FROM payment_milestones 
 $receivable = (float)val("SELECT COALESCE(SUM(pm.amount),0) FROM payment_milestones pm JOIN projects p ON p.id=pm.project_id WHERE pm.status<>'paid' AND p.status<>'completed'");
 $customers = (int)val("SELECT COUNT(DISTINCT customer_id) FROM projects WHERE status<>'completed'");
 
-page_start('Dashboard — ' . date('F Y'), 'dashboard', h(setting('company_name')) . ' · all projects', '<a class="btn" href="crud.php?e=leads&new=1">+ Lead</a> <a class="btn dark" href="quotation_edit.php">+ Quotation</a>');
+page_start('Dashboard — ' . date('F Y'), 'dashboard', h(setting('company_name')) . ' · all projects', '<a class="btn" href="crud.php?e=leads&new=1">+ Lead</a> <a class="btn dark" href="quotation_edit.php">📐 Measurement se quotation</a>');
 ?>
 <div class="cards">
   <div class="card stat"><small>📞 Leads (<?= date('M') ?>)</small><b><?= $leads ?></b><span class="muted"><?= $fromApp ?> from app</span></div>

@@ -6,7 +6,7 @@ $me = require_admin();
 $st = (string)($_GET['status'] ?? '');
 $rows = $st ? all('SELECT q.*, p.code FROM quotations q LEFT JOIN projects p ON p.id=q.project_id WHERE q.status=? ORDER BY q.id DESC', [$st])
     : all('SELECT q.*, p.code FROM quotations q LEFT JOIN projects p ON p.id=q.project_id ORDER BY q.id DESC');
-page_start('Quotations', 'quotations', count($rows) . ' quotations · GST ' . gst_percent() . '% · rates per ' . h(setting('measure_unit', 'sq ft')), '<a class="btn" href="quotation_edit.php">+ New quotation</a>');
+page_start('Quotations', 'quotations', count($rows) . ' quotations · GST ' . gst_percent() . '% · rates per ' . h(setting('measure_unit', 'sq ft')), '<a class="btn" href="quotation_edit.php">📐 + New quotation (measurement se)</a>');
 echo '<div class="tabs">';
 foreach (['' => 'All', 'draft' => 'Draft', 'sent' => 'Sent', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $k => $v) echo '<a class="' . ($st === $k ? 'on' : '') . '" href="quotations.php' . ($k ? "?status=$k" : '') . '">' . $v . '</a>';
 echo '</div><div class="tablewrap"><table><tr><th>Number</th><th>Customer</th><th>Version</th><th>Subtotal</th><th>Discount</th><th>GST</th><th>Total</th><th>Status</th><th>Project</th><th>Date</th><th></th></tr>';

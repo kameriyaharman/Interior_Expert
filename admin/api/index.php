@@ -253,7 +253,7 @@ case 'GET quotations/{id}':
     $qt = one('SELECT * FROM quotations WHERE id=?', [$id]);
     if (!$qt) fail('Not found', 404);
     if (!is_team($u) && (int)$qt['customer_id'] !== (int)$u['id']) fail('Not allowed', 403);
-    $qt['items'] = all('SELECT room, description, qty, unit, rate, amount FROM quotation_items WHERE quotation_id=? ORDER BY id', [$id]);
+    $qt['items'] = all('SELECT room, description, length_ft, width_ft, qty, unit, rate, amount FROM quotation_items WHERE quotation_id=? ORDER BY id', [$id]);
     $qt['terms'] = setting('quote_terms');
     $qt['pdf_url'] = base_url() . '/quote.php?id=' . $id . '&k=' . substr(hash('sha256', $id . ($qt['created_at'] ?? '')), 0, 16);
     out($qt);
@@ -516,10 +516,11 @@ case 'POST quotations':
     $qid = insert('quotations', ['number' => next_quote_number(), 'lead_id' => $leadId, 'customer_id' => $lead['customer_id'] ?? null,
         'customer_name' => in('customer_name') ?: ($lead['name'] ?? 'Customer'), 'discount' => 0, 'gst_percent' => gst_percent(), 'status' => 'draft', 'created_by' => $u['id']]);
     foreach ($items as $it) {
-        $rate = (float)($it['rate'] ?? 0); $qty = (float)($it['qty'] ?? 0);
+        $rate = (float)($it['rate'] ?? 0); $L = (float)($it['length_ft'] ?? 0); $W = (float)($it['width_ft'] ?? 0);
+        $qty = ($L && $W) ? round($L * $W, 2) : (float)($it['qty'] ?? 0);
         if (!empty($it['rate_item_id']) && !$rate) $rate = (float)val('SELECT rate FROM rate_items WHERE id=?', [(int)$it['rate_item_id']]);
         insert('quotation_items', ['quotation_id' => $qid, 'room' => $it['room'] ?? null, 'description' => (string)($it['description'] ?? 'Item'), 'rate_item_id' => !empty($it['rate_item_id']) ? (int)$it['rate_item_id'] : null,
-            'qty' => $qty, 'unit' => $it['unit'] ?? 'sq ft', 'rate' => $rate, 'amount' => round($qty * $rate)]);
+            'length_ft' => $L ?: null, 'width_ft' => $W ?: null, 'qty' => $qty, 'unit' => $it['unit'] ?? 'sq ft', 'rate' => $rate, 'amount' => round($qty * $rate)]);
     }
     $sub = (float)val('SELECT SUM(amount) FROM quotation_items WHERE quotation_id=?', [$qid]);
     $discPct = (float)in('discount_percent', 0);

@@ -24,7 +24,7 @@ table{width:100%;border-collapse:collapse;margin-top:16px}th,td{padding:8px;bord
 <div style="display:flex;justify-content:space-between;margin-top:16px"><div><div class="muted">To</div><b><?= h($qt['customer_name']) ?></b><div><?= h($lead['property'] ?? '') ?></div><div><?= h($lead['phone'] ?? '') ?></div></div>
 <div style="text-align:right"><div class="muted">Status</div><b><?= h(ucfirst($qt['status'])) ?></b><?php if ($qt['signed_name']) echo '<div>Signed by ' . h($qt['signed_name']) . '<br>' . h(d($qt['signed_at'], 'd M Y, g:i A')) . '</div>'; ?></div></div>
 <table><tr><th>#</th><th>Room</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr>
-<?php foreach ($items as $i => $it) echo '<tr><td>' . ($i + 1) . '</td><td>' . h($it['room']) . '</td><td>' . h($it['description']) . '</td><td class="r">' . h((float)$it['qty'] . ' ' . $it['unit']) . '</td><td class="r">' . inr($it['rate']) . '</td><td class="r">' . inr($it['amount']) . '</td></tr>'; ?>
+<?php foreach ($items as $i => $it) echo '<tr><td>' . ($i + 1) . '</td><td>' . h($it['room']) . '</td><td>' . h($it['description']) . ((float)$it['length_ft'] && (float)$it['width_ft'] ? '<div class="muted">' . (float)$it['length_ft'] . ' × ' . (float)$it['width_ft'] . ' ft</div>' : '') . '</td><td class="r">' . h((float)$it['qty'] . ' ' . $it['unit']) . '</td><td class="r">' . inr($it['rate']) . '</td><td class="r">' . inr($it['amount']) . '</td></tr>'; ?>
 </table>
 <table class="tot" style="width:320px;margin-left:auto"><tr><td>Subtotal</td><td class="r"><?= inr($qt['subtotal']) ?></td></tr>
 <?php if ((float)$qt['discount']) echo '<tr><td>Discount</td><td class="r">-' . inr($qt['discount']) . '</td></tr>'; ?>

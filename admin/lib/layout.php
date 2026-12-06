@@ -6,7 +6,7 @@ function page_start(string $title, string $active = '', string $sub = '', string
     $owner = $u && is_owner($u);
     $menu = [
         '' => [['index.php', '▦ Dashboard', 'dashboard']],
-        'DESIGN & SALES' => [['crud.php?e=leads', '📞 Leads', 'leads'], ['crud.php?e=visits', '📐 Site visits', 'visits'], ['quotations.php', '🧾 Quotations', 'quotations']],
+        'DESIGN & SALES' => [['crud.php?e=leads', '📞 Leads', 'leads'], ['crud.php?e=visits', '📐 Site visits', 'visits'], ['quotation_edit.php', '📐 New quotation', 'newquote'], ['quotations.php', '🧾 Quotations', 'quotations']],
         'EXECUTION' => [['projects.php', '📁 Projects', 'projects'], ['materials.php', '📦 Material requests', 'materials'], ['crud.php?e=workers', '👷 Workers', 'workers'], ['crud.php?e=vendors', '🏪 Vendors', 'vendors'], ['crud.php?e=service', '🛠 Service requests', 'service']],
         'MONEY' => $owner ? [['payments.php', '💳 Payments', 'payments'], ['crud.php?e=expenses', '💸 Expenses', 'expenses'], ['reports.php', '📊 Reports', 'reports']] : [],
         'SYSTEM' => $owner ? [['crud.php?e=rates', '📋 Rate list', 'rates'], ['crud.php?e=designs', '🖼 Portfolio', 'designs'], ['crud.php?e=users', '👤 Team & customers', 'users'], ['crud.php?e=referrals', '🎁 Referrals & reviews', 'referrals'], ['settings.php', '⚙ Settings', 'settings']] : [],

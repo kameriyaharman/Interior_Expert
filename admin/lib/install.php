@@ -6,14 +6,16 @@ function ie_install_if_needed(): void {
     try {
         $exists = val("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'settings'");
     } catch (Throwable $e) { $exists = 0; }
-    if ($exists && val("SELECT svalue FROM settings WHERE skey='schema_version'")) return;
+    $ver = $exists ? (int)val("SELECT svalue FROM settings WHERE skey='schema_version'") : 0;
+    if ($ver >= 2) return;
+    if ($ver === 1) { ie_migrate_2(); set_setting('schema_version', '2'); return; }
 
     $sql = file_get_contents(IE_ROOT . '/database/schema.sql');
     $sql = preg_replace('/^--.*$/m', '', $sql);
     foreach (array_filter(array_map('trim', explode(';', $sql))) as $stmt) db()->exec($stmt);
     ie_seed_base();
     if ($GLOBALS['IE_CONFIG']['demo_data']) ie_seed_demo();
-    set_setting('schema_version', '1');
+    set_setting('schema_version', '2');
 }
 
 function ie_seed_base(): void {
@@ -163,4 +165,10 @@ function ie_seed_demo(): void {
     insert('expenses', ['project_id' => null, 'category' => 'vendor', 'vendor_id' => $shree, 'amount' => 214000, 'status' => 'due', 'note' => 'Plywood bill', 'expense_date' => date('Y-m-d')]);
     insert('snags', ['project_id' => $pid, 'title' => 'Pantry drawer channel', 'status' => 'pending', 'created_by' => $amit]);
     insert('snags', ['project_id' => $pid, 'title' => 'Paint touch-up near AC', 'status' => 'pending', 'created_by' => $amit]);
+}
+
+/** v2: length / width (ft) on quotation items, so quotes can be built from measurements. */
+function ie_migrate_2(): void {
+    $cols = array_column(all('SHOW COLUMNS FROM quotation_items'), 'Field');
+    if (!in_array('length_ft', $cols, true)) db()->exec('ALTER TABLE quotation_items ADD length_ft DECIMAL(8,2) NULL AFTER rate_item_id, ADD width_ft DECIMAL(8,2) NULL AFTER length_ft');
 }

@@ -43,7 +43,7 @@ export default function Quotation() {
                 <Text style={{ color: C.ink, flex: 1, paddingRight: 8 }}>{it.description}</Text>
                 <Text style={{ fontWeight: '700', color: C.ink }}>{inr(it.amount)}</Text>
               </View>
-              <Muted>{+it.qty} {it.unit} × {inr(it.rate)}</Muted>
+              <Muted>{+it.length_ft && +it.width_ft ? `${+it.length_ft} × ${+it.width_ft} ft = ` : ''}{+it.qty} {it.unit} × {inr(it.rate)}</Muted>
             </View>
           ))}
         </Card>
