@@ -50,6 +50,7 @@ export default function Login() {
           </Text>
           <Text style={{ color: '#a9a294', letterSpacing: 3, fontSize: 11, marginTop: 4 }}>DESIGN · BUILD · DELIVER</Text>
           <Text style={{ color: '#d8d2c6', marginTop: 6 }}>{config?.tagline || 'One Stop Solution'}</Text>
+          <Btn title="📐 Login ke bina quotation banao" onPress={() => router.push('/self-quote')} style={{ marginTop: 22 }} />
         </View>
         <View style={{ backgroundColor: '#fff', borderRadius: 18, padding: 18 }}>
           <Text style={{ fontSize: 22, fontWeight: '800', color: C.ink }}>Your dream home,{'\n'}designed & delivered.</Text>

@@ -37,7 +37,11 @@ export default function Home() {
           </Pressable>
         ))}
       </View>
-      <Btn title="📐 Book FREE site visit" onPress={() => router.push('/book-visit')} style={{ marginTop: 14 }} />
+      <Card style={{ marginTop: 14, backgroundColor: '#fff8ea', borderColor: C.gold }} onPress={() => router.push('/self-quote')}>
+        <Text style={{ fontWeight: '800', fontSize: 16, color: C.ink }}>📐 Apna quotation banao</Text>
+        <Muted>Room ka measurement daalo, turant room-wise quotation dekho (GST ke saath)</Muted>
+      </Card>
+      <Btn title="📐 Book FREE site visit" onPress={() => router.push('/book-visit')} />
       <Card style={{ marginTop: 14 }} onPress={() => router.push('/estimator')}>
         <Text style={{ fontWeight: '800', fontSize: 16, color: C.ink }}>🧮 Cost estimator</Text>
         <Muted>Get a quick idea of your budget in 1 minute</Muted>

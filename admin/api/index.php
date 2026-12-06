@@ -143,6 +143,47 @@ case 'GET rates':
     foreach ($rows as &$r) { $r['rate'] = (float)$r['rate']; $r['rate_max'] = $r['rate_max'] !== null ? (float)$r['rate_max'] : null; $r['id'] = (int)$r['id']; }
     out(['gst_percent' => gst_percent(), 'unit' => setting('measure_unit', 'sq ft'), 'items' => $rows]);
 
+case 'POST self-quote':
+    // Customer builds their own quotation from measurements. Rates always come from the rate list (server side).
+    // Creates a lead (name + mobile) for the office and returns the full quotation to show in the app.
+    $u = api_user();
+    $name = trim((string)in('name', $u['name'] ?? ''));
+    $phone = norm_phone((string)in('phone', $u['phone'] ?? ''));
+    if ($name === '' || strlen($phone) !== 10) fail('Enter your name and 10-digit mobile number');
+    $lines = [];
+    foreach ((array)in('items', []) as $it) {
+        $ri = one('SELECT * FROM rate_items WHERE id=? AND active=1', [(int)($it['rate_item_id'] ?? 0)]);
+        if (!$ri) continue;
+        $L = max(0, (float)($it['length_ft'] ?? 0)); $W = max(0, (float)($it['width_ft'] ?? 0));
+        $qty = ($L && $W) ? round($L * $W, 2) : max(0, (float)($it['qty'] ?? 0));
+        if ($qty <= 0 || $qty > 100000) continue;
+        $lines[] = ['room' => mb_substr(trim((string)($it['room'] ?? '')), 0, 80) ?: $ri['category'], 'description' => $ri['name'], 'rate_item_id' => (int)$ri['id'],
+            'length_ft' => $L ?: null, 'width_ft' => $W ?: null, 'qty' => $qty, 'unit' => $ri['unit'], 'rate' => (float)$ri['rate'], 'rate_max' => $ri['rate_max'] !== null ? (float)$ri['rate_max'] : null];
+    }
+    if (!$lines) fail('Add at least one item with measurement');
+    $custId = $u['id'] ?? (one('SELECT id FROM users WHERE phone=?', [$phone])['id'] ?? null);
+    if ($u && !$u['name']) update('users', ['name' => $name], (int)$u['id']);
+    $rooms = implode(', ', array_unique(array_column($lines, 'room')));
+    $lead = one("SELECT * FROM leads WHERE phone=? AND status IN ('new','follow_up') AND created_at >= NOW() - INTERVAL 7 DAY ORDER BY id DESC LIMIT 1", [$phone]);
+    $leadId = $lead ? (int)$lead['id'] : insert('leads', ['name' => $name, 'phone' => $phone, 'customer_id' => $custId, 'property' => in('property') ?: null,
+        'needs' => mb_substr($rooms, 0, 250), 'source' => 'app', 'status' => 'new']);
+    $qid = insert('quotations', ['number' => next_quote_number(), 'lead_id' => $leadId, 'customer_id' => $custId, 'customer_name' => $name, 'discount' => 0,
+        'gst_percent' => gst_percent(), 'status' => 'draft', 'notes' => 'Self-quotation made by customer in app. Approx — final after free site visit.']);
+    $hasRange = false;
+    foreach ($lines as $l) {
+        if ($l['rate_max']) $hasRange = true;
+        unset($l['rate_max']);
+        insert('quotation_items', ['quotation_id' => $qid, 'amount' => round($l['qty'] * $l['rate'])] + $l);
+    }
+    recalc_quotation($qid);
+    $q = one('SELECT * FROM quotations WHERE id=?', [$qid]);
+    q('UPDATE leads SET notes=CONCAT(COALESCE(notes,""), ?) WHERE id=?', [($lead ? "\n" : '') . 'Self-quotation ' . $q['number'] . ' · ' . inr($q['total']) . ' (' . $rooms . ')', $leadId]);
+    $q['items'] = all('SELECT room, description, length_ft, width_ft, qty, unit, rate, amount FROM quotation_items WHERE quotation_id=? ORDER BY id', [$qid]);
+    $q['terms'] = setting('quote_terms');
+    $q['note'] = 'Approx quotation, GST ' . (float)$q['gst_percent'] . '% included. Final amount after free site measurement.' . ($hasRange ? ' Luxury paint shown at lowest rate.' : '');
+    $q['pdf_url'] = base_url() . '/quote.php?id=' . $qid . '&k=' . substr(hash('sha256', $qid . ($q['created_at'] ?? '')), 0, 16);
+    out($q);
+
 case 'POST estimate':
     $needs = in('needs', []);
     if (is_string($needs)) $needs = array_filter(explode(',', $needs));
