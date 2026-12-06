@@ -4,7 +4,7 @@ import { Platform } from 'react-native';
 
 // API base URL. Set EXPO_PUBLIC_API_URL (e.g. https://admin.yourdomain.in/api) when building,
 // or "extra.apiUrl" in app.json. Falls back to the live Railway backend.
-const DEFAULT_API = 'https://interior-expert-admin-production.up.railway.app/api';
+const DEFAULT_API = 'https://admin-production-cbc00cb7.up.railway.app/api';
 export const API_URL = (process.env.EXPO_PUBLIC_API_URL || Constants.expoConfig?.extra?.apiUrl || DEFAULT_API).replace(/\/$/, '');
 
 let token = null;

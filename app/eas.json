@@ -4,11 +4,11 @@
     "preview": {
       "android": { "buildType": "apk" },
       "distribution": "internal",
-      "env": { "EXPO_PUBLIC_API_URL": "https://interior-expert-admin-production.up.railway.app/api" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://admin-production-cbc00cb7.up.railway.app/api" }
     },
     "production": {
       "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://interior-expert-admin-production.up.railway.app/api" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://admin-production-cbc00cb7.up.railway.app/api" }
     }
   }
 }
